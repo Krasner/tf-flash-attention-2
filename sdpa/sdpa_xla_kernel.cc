@@ -2,7 +2,11 @@
 #include "tensorflow/compiler/tf2xla/xla_op_kernel.h"
 #include "tensorflow/compiler/tf2xla/xla_op_registry.h"
 #include "tensorflow/compiler/tf2xla/type_util.h"
-#include "tensorflow/compiler/xla/hlo/builder/xla_builder.h"  // path varies by TF version
+#if TENSORFLOW_VERSION >= 2018000000
+#include "tensorflow/compiler/xla/hlo/builder/xla_builder.h"
+#else
+#include "tensorflow/compiler/xla/client/xla_builder.h"
+#endif
 #include "tensorflow/compiler/xla/shape_util.h"
 
 #include "fa2/fa2_api.h"
