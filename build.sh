@@ -60,6 +60,9 @@ if [ ! -f "$LLVM_INCLUDE/llvm/Config/llvm-config.h" ]; then
     exit 1
 fi
 
+NVCC_EXTRA=""
+[[ "$(uname -m)" == "aarch64" ]] && NVCC_EXTRA="-U__ARM_NEON -U__ARM_NEON__"
+
 TF_CFLAGS="-I$tfpath/include -I$TF_CUDA_SHIM -I$LLVM_INCLUDE -D_GLIBCXX_USE_CXX11_ABI=1 --std=c++17 -DEIGEN_MAX_ALIGN_BYTES=64"
 TF_LFLAGS="-L$tfpath -l:libtensorflow_framework.so.2 -l:libtensorflow_cc.so.2"
 
@@ -69,12 +72,12 @@ cudart_lib="cudart"
 CUDA_LINK="-L${cuda_lib_path} -l${cudart_lib}"
 
 $cudapath/bin/nvcc -c ${GPU_FWD_SOURCE} -o ${GPU_FWD_OUT} \
-    $TF_CFLAGS -D GOOGLE_CUDA=1 -x cu \
+    $TF_CFLAGS -D GOOGLE_CUDA=1 $NVCC_EXTRA -x cu \
     -ccbin=/usr/bin/g++ -Xcompiler "-fPIC -Wno-deprecated-declarations -Wno-attributes -O2"\
     --expt-relaxed-constexpr -diag-suppress 2810,611 -O2 $CUDA_ARCH
 
 $cudapath/bin/nvcc -c ${GPU_BWD_SOURCE} -o ${GPU_BWD_OUT} \
-    $TF_CFLAGS -D GOOGLE_CUDA=1 -x cu \
+    $TF_CFLAGS -D GOOGLE_CUDA=1 $NVCC_EXTRA -x cu \
     -ccbin=/usr/bin/g++ -Xcompiler "-fPIC -Wno-deprecated-declarations -Wno-attributes -O2"\
     --expt-relaxed-constexpr -diag-suppress 2810,611 -O2 $CUDA_ARCH
 
